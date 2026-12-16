@@ -1,0 +1,177 @@
+#include <iostream>
+#include <vector>
+#include <string>
+using namespace std;
+
+// Base Class
+class Movie {
+private:
+    string title;
+    int year;
+
+protected:
+    double rating;
+
+public:
+    // Constructor
+    Movie(string t, int y, double r) {
+        title = t;
+        year = y;
+        rating = r;
+    }
+
+    // Destructor
+    virtual ~Movie() {
+    }
+
+    // Getters
+    string getTitle() {
+        return title;
+    }
+
+    int getYear() {
+        return year;
+    }
+
+    // Virtual Function
+    virtual void display() {
+        cout << "Movie: " << title << endl;
+        cout << "Year: " << year << endl;
+        cout << "Rating: " << rating << "/5" << endl;
+    }
+};
+
+// Inheritance
+class WatchedMovie : public Movie {
+private:
+    string review;
+
+public:
+    // Constructor
+    WatchedMovie(string t, int y, double r, string rev)
+        : Movie(t, y, r) {
+        review = rev;
+    }
+
+    // Destructor
+    ~WatchedMovie() {
+    }
+
+    // Polymorphism
+    void display() override {
+        Movie::display();
+        cout << "Review: " << review << endl;
+    }
+};
+
+// Movie Library Class
+class MovieLibrary {
+private:
+    vector<Movie*> movies;
+
+public:
+
+    // Constructor
+    MovieLibrary() {
+    }
+
+    // Destructor
+    ~MovieLibrary() {
+        for (Movie* m : movies) {
+            delete m;
+        }
+    }
+
+    // Function Overloading - First Function
+    void addMovie(Movie* movie) {
+        movies.push_back(movie);
+        cout << "Movie added successfully!\n";
+    }
+
+    // Function Overloading - Second Function
+    void addMovie(string title, int year,
+                  double rating, string review) {
+        Movie* movie = new WatchedMovie(
+            title, year, rating, review
+        );
+        movies.push_back(movie);
+        cout << "Movie added successfully!\n";
+    }
+
+    // Display All Movies
+    void showMovies() {
+        if (movies.empty()) {
+            cout << "No movies in your list.\n";
+            return;
+        }
+
+        cout << "\n===== MY MOVIE DIARY =====\n";
+
+        for (int i = 0; i < movies.size(); i++) {
+            cout << "\nMovie #" << i + 1 << endl;
+            movies[i]->display();
+            cout << "----------------------\n";
+        }
+    }
+};
+
+// Main Function
+int main() {
+
+    MovieLibrary library;
+
+    int choice;
+    string title, review;
+    int year;
+    double rating;
+
+    do {
+        cout << "\n===== LETTERBOXD =====\n";
+        cout << "1. Add Movie\n";
+        cout << "2. Show My Movies\n";
+        cout << "3. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        if (choice == 1) {
+
+            cin.ignore(10000, '\n');
+
+            cout << "Enter movie title: ";
+            getline(cin, title);
+
+            cout << "Enter release year: ";
+            cin >> year;
+
+            cout << "Enter rating (0-5): ";
+            cin >> rating;
+
+            cin.ignore(10000, '\n');
+
+            cout << "Write your review: ";
+            getline(cin, review);
+
+            if (rating < 0 || rating > 5) {
+                cout << "Invalid rating!\n";
+            }
+            else {
+                library.addMovie(title, year, rating, review);
+            }
+        }
+
+        else if (choice == 2) {
+            library.showMovies();
+        }
+
+        else if (choice == 3) {
+            cout << "Thank you for using Letterboxd!\n";
+        }
+
+        else {
+            cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 3);
+
+    return 0;
+}
